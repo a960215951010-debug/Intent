@@ -1,5 +1,6 @@
 package tw.edu.pu.csim.timmy.intent
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -7,6 +8,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,9 +18,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import tw.edu.pu.csim.timmy.intent.ui.theme.IntentTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,10 +34,40 @@ class MainActivity : ComponentActivity() {
         setContent {
             IntentTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MainScreen(
+                    CameraPermission(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun CameraPermission(modifier: Modifier = Modifier) {
+    // 宣告權限狀態
+    val cameraPermissionState = rememberPermissionState(
+        Manifest.permission.CAMERA
+    )
+
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // 根據狀態顯示不同 UI
+        if (cameraPermissionState.status.isGranted) {
+            // 已授權：純顯示文字或相機畫面，不需要按鈕
+            Text("✅ 權限已允許，可以使用相機！")
+        } else {
+            // 未授權：顯示請求按鈕
+            Button(
+                onClick = {
+                    cameraPermissionState.launchPermissionRequest()
+                }
+            ) {
+                Text("請求相機權限")
             }
         }
     }
